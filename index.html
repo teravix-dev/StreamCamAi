@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StreamCam AI | AI Powered Broadcast Technologies</title>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-dark: #0a0f1d;
+            --primary-blue: #00d2ff;
+            --deep-blue: #0066ff;
+            --accent-purple: #7928ca;
+            --card-glass: rgba(15, 23, 42, 0.65);
+            --border-glass: rgba(0, 210, 255, 0.2);
+            --text-light: #f1f5f9;
+            --text-dim: #94a3b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* BACKGROUND GLOW EFFECTS */
+        .bg-glow {
+            position: fixed;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(0, 102, 255, 0.25) 0%, rgba(0,0,0,0) 70%);
+            top: -100px;
+            left: -100px;
+            z-index: -1;
+            filter: blur(50px);
+            animation: floatGlow 12s infinite alternate ease-in-out;
+        }
+
+        .bg-glow-2 {
+            position: fixed;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(0, 210, 255, 0.2) 0%, rgba(0,0,0,0) 70%);
+            bottom: -50px;
+            right: -50px;
+            z-index: -1;
+            filter: blur(60px);
+            animation: floatGlow 15s infinite alternate-reverse ease-in-out;
+        }
+
+        @keyframes floatGlow {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(100px, 100px) scale(1.2); }
+        }
+
+        /* NAVBAR */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 8%;
+            background: rgba(10, 15, 29, 0.85);
+            backdrop-filter: blur(15px);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid var(--border-glass);
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary-blue), var(--deep-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 25px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-dim);
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary-blue);
+            text-shadow: 0 0 10px rgba(0, 210, 255, 0.5);
+        }
+
+        /* LANGUAGE PICKER */
+        .lang-picker-container {
+            position: relative;
+        }
+
+        .lang-btn {
+            background: rgba(0, 210, 255, 0.1);
+            border: 1px solid var(--primary-blue);
+            color: var(--text-light);
+            padding: 8px 16px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 10px rgba(0, 210, 255, 0.1);
+        }
+
+        .lang-btn:hover {
+            background: rgba(0, 210, 255, 0.25);
+            box-shadow: 0 0 15px rgba(0, 210, 255, 0.4);
+        }
+
+        .lang-dropdown {
+            position: absolute;
+            top: 120%;
+            right: 0;
+            background: #0d1527;
+            border: 1px solid var(--border-glass);
+            border-radius: 14px;
+            padding: 8px 0;
+            width: 160px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            display: none;
+            flex-direction: column;
+            z-index: 1001;
+            backdrop-filter: blur(10px);
+        }
+
+        .lang-dropdown.active {
+            display: flex;
+        }
+
+        .lang-option {
+            padding: 10px 16px;
+            color: var(--text-light);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: 0.2s;
+            cursor: pointer;
+        }
+
+        .lang-option:hover {
+            background: rgba(0, 210, 255, 0.15);
+            color: var(--primary-blue);
+        }
+
+        /* HERO SECTION */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 150px 20px 80px;
+        }
+
+        .badge {
+            background: rgba(0, 210, 255, 0.1);
+            border: 1px solid var(--primary-blue);
+            color: var(--primary-blue);
+            padding: 8px 18px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 25px;
+            box-shadow: 0 0 20px rgba(0, 210, 255, 0.2);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.85; transform: scale(1.03); }
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 20px;
+            max-width: 900px;
+        }
+
+        .hero h1 span {
+            background: linear-gradient(90deg, #00d2ff, #0066ff, #7928ca);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--text-dim);
+            max-width: 650px;
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+
+        .btn-download {
+            background: linear-gradient(135deg, var(--primary-blue), var(--deep-blue));
+            color: #fff;
+            padding: 18px 42px;
+            border-radius: 14px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 10px 30px rgba(0, 102, 255, 0.4);
+            transition: all 0.4s ease;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-download:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 15px 40px rgba(0, 210, 255, 0.6);
+        }
+
+        /* STATS GRID */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 25px;
+            width: 85%;
+            max-width: 1200px;
+            margin: 60px auto 0;
+        }
+
+        .stat-card {
+            background: var(--card-glass);
+            border: 1px solid var(--border-glass);
+            backdrop-filter: blur(10px);
+            padding: 30px 20px;
+            border-radius: 20px;
+            text-align: center;
+            transition: 0.4s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--primary-blue);
+            box-shadow: 0 10px 30px rgba(0, 210, 255, 0.15);
+        }
+
+        .stat-card i {
+            font-size: 2.2rem;
+            color: var(--primary-blue);
+            margin-bottom: 15px;
+        }
+
+        .stat-card h3 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #fff;
+        }
+
+        .stat-card p {
+            color: var(--text-dim);
+            font-size: 0.95rem;
+            margin-top: 5px;
+        }
+
+        /* HOW IT WORKS */
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 60px;
+        }
+
+        .section-title span {
+            color: var(--primary-blue);
+        }
+
+        .steps-container {
+            padding: 80px 8%;
+        }
+
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .step-card {
+            background: var(--card-glass);
+            border: 1px solid var(--border-glass);
+            padding: 40px 30px;
+            border-radius: 24px;
+            position: relative;
+            backdrop-filter: blur(10px);
+            transition: all 0.4s ease;
+        }
+
+        .step-card:hover {
+            transform: translateY(-8px);
+            background: rgba(20, 30, 55, 0.8);
+            border-color: var(--primary-blue);
+        }
+
+        .step-num {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            font-size: 3rem;
+            font-weight: 800;
+            color: rgba(255, 255, 255, 0.05);
+        }
+
+        .step-card h4 {
+            font-size: 1.4rem;
+            margin: 20px 0 10px;
+            color: #fff;
+        }
+
+        .step-card p {
+            color: var(--text-dim);
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        /* ABOUT US */
+        .about-section {
+            padding: 100px 8%;
+            background: linear-gradient(180deg, transparent, rgba(0, 102, 255, 0.05), transparent);
+        }
+
+        .about-box {
+            background: var(--card-glass);
+            border: 1px solid var(--border-glass);
+            border-radius: 30px;
+            padding: 60px;
+            max-width: 1100px;
+            margin: 0 auto;
+            backdrop-filter: blur(15px);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+            align-items: center;
+        }
+
+        .about-text h3 {
+            font-size: 2.2rem;
+            margin-bottom: 20px;
+            line-height: 1.3;
+        }
+
+        .about-text p {
+            color: var(--text-dim);
+            line-height: 1.8;
+            margin-bottom: 20px;
+            font-size: 1rem;
+        }
+
+        .experience-badge {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: rgba(0, 210, 255, 0.08);
+            padding: 15px 20px;
+            border-radius: 12px;
+            border-left: 4px solid var(--primary-blue);
+        }
+
+        .experience-badge span {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--primary-blue);
+        }
+
+        footer {
+            border-top: 1px solid var(--border-glass);
+            padding: 40px 8%;
+            text-align: center;
+            color: var(--text-dim);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.5rem; }
+            .about-box { grid-template-columns: 1fr; padding: 30px; }
+            .nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-glow"></div>
+    <div class="bg-glow-2"></div>
+
+    <nav>
+        <div class="logo">
+            <i class="fa-solid fa-camera-web"></i> StreamCam<span>AI</span>
+        </div>
+        
+        <div class="nav-right">
+            <ul class="nav-links">
+                <li><a href="#home" data-key="nav_home">Home</a></li>
+                <li><a href="#usage" data-key="nav_usage">How It Works</a></li>
+                <li><a href="#about" data-key="nav_about">About Us</a></li>
+            </ul>
+
+            <div class="lang-picker-container">
+                <button class="lang-btn" onclick="toggleLangMenu()">
+                    <i class="fa-solid fa-globe" style="color: var(--primary-blue);"></i>
+                    <span id="current-lang">English (EN)</span>
+                    <i class="fa-solid fa-chevron-down" style="font-size: 0.7rem;"></i>
+                </button>
+                <div class="lang-dropdown" id="langDropdown">
+                    <div class="lang-option" onclick="setLanguage('en', 'English (EN)')">🇺🇸 English</div>
+                    <div class="lang-option" onclick="setLanguage('tr', 'Türkçe (TR)')">🇹🇷 Türkçe</div>
+                    <div class="lang-option" onclick="setLanguage('de', 'Deutsch (DE)')">🇩🇪 Deutsch</div>
+                    <div class="lang-option" onclick="setLanguage('es', 'Español (ES)')">🇪🇸 Español</div>
+                    <div class="lang-option" onclick="setLanguage('fr', 'Français (FR)')">🇫🇷 Français</div>
+                    <div class="lang-option" onclick="setLanguage('ru', 'Русский (RU)')">🇷🇺 Русский</div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero" id="home">
+        <div class="badge" data-key="hero_badge">
+            <i class="fa-solid fa-sparkles"></i> AI WebCam Technology v4.2 Released
+        </div>
+        <h1><span data-key="hero_title_1">Power Your Streams With</span> <span data-key="hero_title_2">Next-Gen AI</span> <span data-key="hero_title_3">Technology</span></h1>
+        <p data-key="hero_desc">
+            StreamCam AI smoothly removes background without a green screen, optimizes your face in real-time, and delivers studio-quality streaming with a single click.
+        </p>
+        
+        <!-- Güncellenen İndirme Bağlantısı Butonu -->
+        <a href="https://pub-91fa8297889c4c55876aa273f26802e7.r2.dev/StreamCamAi%20Setup%201.0.0.exe" class="btn-download" download>
+            <i class="fa-solid fa-download"></i> <span data-key="btn_download">Download Free (v4.2)</span>
+        </a>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <i class="fa-solid fa-users"></i>
+                <h3>10,000+</h3>
+                <p data-key="stat_users">Active Daily Users</p>
+            </div>
+            <div class="stat-card">
+                <i class="fa-solid fa-building"></i>
+                <h3>10+ Yrs</h3>
+                <p data-key="stat_experience">Years of Experience</p>
+            </div>
+            <div class="stat-card">
+                <i class="fa-solid fa-bolt"></i>
+                <h3>< 1ms</h3>
+                <p data-key="stat_latency">Ultra Low Latency</p>
+            </div>
+            <div class="stat-card">
+                <i class="fa-solid fa-star"></i>
+                <h3>4.9/5</h3>
+                <p data-key="stat_rating">Customer Satisfaction</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="steps-container" id="usage">
+        <h2 class="section-title"><span data-key="usage_title_1">How To</span> <span data-key="usage_title_2">Use It?</span></h2>
+        <div class="steps-grid">
+            <div class="step-card">
+                <span class="step-num">01</span>
+                <i class="fa-solid fa-download" style="font-size: 2rem; color: var(--primary-blue);"></i>
+                <h4 data-key="step1_title">Download Software</h4>
+                <p data-key="step1_desc">Download StreamCam AI installer safely to your PC in seconds and complete the quick setup.</p>
+            </div>
+            <div class="step-card">
+                <span class="step-num">02</span>
+                <i class="fa-solid fa-sliders" style="font-size: 2rem; color: var(--primary-blue);"></i>
+                <h4 data-key="step2_title">Choose Effects</h4>
+                <p data-key="step2_desc">Enable background blur, virtual studio, or lighting effects from the visual AI dashboard.</p>
+            </div>
+            <div class="step-card">
+                <span class="step-num">03</span>
+                <i class="fa-solid fa-video" style="font-size: 2rem; color: var(--primary-blue);"></i>
+                <h4 data-key="step3_title">Select & Stream</h4>
+                <p data-key="step3_desc">Select 'StreamCam AI' as default camera in OBS, Twitch, YouTube or Zoom and go live instantly!</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="about-section" id="about">
+        <div class="about-box">
+            <div class="about-text">
+                <h3><span data-key="about_title_1">A Rich Legacy Of</span> <span style="color:var(--primary-blue)" data-key="about_title_2">10 Years</span> <span data-key="about_title_3">In Streaming Tech</span></h3>
+                <p data-key="about_p1">
+                    At StreamCam AI, we have been conducting R&D on image processing, live streaming systems, and AI architectures since 2014. With nearly a decade of corporate experience, we solve the biggest technical challenges in broadcasting.
+                </p>
+                <p data-key="about_p2">
+                    Over 10,000 active content creators, esports players, and enterprise broadcasters worldwide trust StreamCam AI infrastructure to elevate their streaming quality.
+                </p>
+                <div class="experience-badge">
+                    <span>10+</span>
+                    <div>
+                        <strong data-key="about_badge_title">Years Experience & R&D</strong><br>
+                        <small style="color:var(--text-dim)" data-key="about_badge_desc">Uninterrupted support and regular updates.</small>
+                    </div>
+                </div>
+            </div>
+            <div style="text-align: center;">
+                <i class="fa-solid fa-shield-halved" style="font-size: 10rem; color: rgba(0,210,255,0.2); text-shadow: 0 0 30px var(--primary-blue);"></i>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p data-key="footer_text">&copy; 2026 StreamCam AI Inc. All rights reserved. Professional Broadcaster Solutions.</p>
+    </footer>
+
+    <script>
+        const translations = {
+            en: {
+                nav_home: "Home",
+                nav_usage: "How It Works",
+                nav_about: "About Us",
+                hero_badge: "AI WebCam Technology v4.2 Released",
+                hero_title_1: "Power Your Streams With",
+                hero_title_2: "Next-Gen AI",
+                hero_title_3: "Technology",
+                hero_desc: "StreamCam AI smoothly removes background without a green screen, optimizes your face in real-time, and delivers studio-quality streaming with a single click.",
+                btn_download: "Download Free (v4.2)",
+                stat_users: "Active Daily Users",
+                stat_experience: "Years of Experience",
+                stat_latency: "Ultra Low Latency",
+                stat_rating: "Customer Satisfaction",
+                usage_title_1: "How To",
+                usage_title_2: "Use It?",
+                step1_title: "Download Software",
+                step1_desc: "Download StreamCam AI installer safely to your PC in seconds and complete the quick setup.",
+                step2_title: "Choose Effects",
+                step2_desc: "Enable background blur, virtual studio, or lighting effects from the visual AI dashboard.",
+                step3_title: "Select & Stream",
+                step3_desc: "Select 'StreamCam AI' as default camera in OBS, Twitch, YouTube or Zoom and go live instantly!",
+                about_title_1: "A Rich Legacy Of",
+                about_title_2: "10 Years",
+                about_title_3: "In Streaming Tech",
+                about_p1: "At StreamCam AI, we have been conducting R&D on image processing, live streaming systems, and AI architectures since 2014. With nearly a decade of corporate experience, we solve the biggest technical challenges in broadcasting.",
+                about_p2: "Over 10,000 active content creators, esports players, and enterprise broadcasters worldwide trust StreamCam AI infrastructure to elevate their streaming quality.",
+                about_badge_title: "Years Experience & R&D",
+                about_badge_desc: "Uninterrupted support and regular updates.",
+                footer_text: "© 2026 StreamCam AI Inc. All rights reserved. Professional Broadcaster Solutions."
+            },
+            tr: {
+                nav_home: "Ana Sayfa",
+                nav_usage: "Nasıl Kullanılır?",
+                nav_about: "Hakkımızda",
+                hero_badge: "Yapay Zeka WebCam Teknolojisi v4.2 Yayınlandı",
+                hero_title_1: "Yayınlarınızı",
+                hero_title_2: "Geleceğin Yapay Zekası",
+                hero_title_3: "ile Güçlendirin",
+                hero_desc: "StreamCam AI, yeşil ekran olmadan arka planı pürüzsüzce siler, yüzünüzü anlık olarak optimize eder ve tek tıkla stüdyo kalitesinde yayın yapmanızı sağlar.",
+                btn_download: "Ücretsiz İndir (v4.2)",
+                stat_users: "Aktif Günlük Kullanıcı",
+                stat_experience: "Sektörel Tecrübe",
+                stat_latency: "Ultra Düşük Gecikme",
+                stat_rating: "Müşteri Memnuniyeti",
+                usage_title_1: "Nasıl",
+                usage_title_2: "Kullanılır?",
+                step1_title: "Yazılımı İndirin",
+                step1_desc: "StreamCam AI kurulum dosyasını saniyeler içinde bilgisayarınıza güvenle indirin ve hızlı kurulumu tamamlayın.",
+                step2_title: "Efektlerinizi Seçin",
+                step2_desc: "Görsel yapay zeka paneli üzerinden arka plan bulanıklaştırma, sanal stüdyo veya ışık efektlerini aktif edin.",
+                step3_title: "Çalıştırın ve Yayınlayın",
+                step3_desc: "OBS, Twitch, YouTube veya Zoom üzerinde varsayılan kamera olarak 'StreamCam AI'ı seçin ve canlı yayına geçin!",
+                about_title_1: "Yayın Teknolojilerinde",
+                about_title_2: "10 Yıllık",
+                about_title_3: "Köklü Geçmiş",
+                about_p1: "StreamCam AI olarak, 2014 yılından bu yana görüntü işleme, canlı yayın sistemleri ve yapay zeka mimarileri üzerine ar-ge faaliyetlerimizi sürdürüyoruz. On yıla yaklaşan kurumsal tecrübemizle, yayıncılık sektöründeki en büyük teknik zorlukları çözmeyi hedefliyoruz.",
+                about_p2: "Dünya genelinde 10.000'den fazla aktif içerik üreticisi, e-sporcu ve kurumsal yayıncı, yayın standartlarını yükseltmek için StreamCam AI altyapısına güveniyor.",
+                about_badge_title: "Yıllık Deneyim & Ar-Ge",
+                about_badge_desc: "Kesintisiz destek ve düzenli güncellemeler.",
+                footer_text: "© 2026 StreamCam AI Inc. Tüm hakları saklıdır. Profesyonel Yayıncı Çözümleri."
+            },
+            de: {
+                nav_home: "Startseite",
+                nav_usage: "Wie es funktioniert",
+                nav_about: "Über uns",
+                hero_badge: "KI-Webcam-Technologie v4.2 veröffentlicht",
+                hero_title_1: "Verstärken Sie Ihre Streams mit",
+                hero_title_2: "Next-Gen KI",
+                hero_title_3: "Technologie",
+                hero_desc: "StreamCam AI entfernt den Hintergrund ohne Green Screen, optimiert Ihr Gesicht in Echtzeit und liefert Studioqualität auf Knopfdruck.",
+                btn_download: "Kostenlos herunterladen (v4.2)",
+                stat_users: "Aktive tägliche Nutzer",
+                stat_experience: "Jahre Erfahrung",
+                stat_latency: "Ultra-niedrige Latenz",
+                stat_rating: "Kundenzufriedenheit",
+                usage_title_1: "Anleitung zur",
+                usage_title_2: "Nutzung",
+                step1_title: "Software herunterladen",
+                step1_desc: "Laden Sie das Setup in Sekundenschnelle sicher auf Ihren PC herunter.",
+                step2_title: "Effekte auswählen",
+                step2_desc: "Aktivieren Sie Hintergrundunschärfe, virtuelles Studio oder Lichteffekte.",
+                step3_title: "Auswählen & Streamen",
+                step3_desc: "Wählen Sie 'StreamCam AI' als Standardkamera in OBS, Twitch oder Zoom und gehen Sie live!",
+                about_title_1: "Eine reiche Geschichte von",
+                about_title_2: "10 Jahren",
+                about_title_3: "in Streaming-Tech",
+                about_p1: "Seit 2014 betreiben wir Forschung und Entwicklung für Bildverarbeitung, Live-Streaming-Systeme und KI-Architekturen.",
+                about_p2: "Über 10.000 aktive Creator vertrauen auf die Infrastruktur von StreamCam AI.",
+                about_badge_title: "Jahre Erfahrung & F&E",
+                about_badge_desc: "Kostenloser Support und regelmäßige Updates.",
+                footer_text: "© 2026 StreamCam AI Inc. Alle Rechte vorbehalten."
+            },
+            es: {
+                nav_home: "Inicio",
+                nav_usage: "Cómo funciona",
+                nav_about: "Nosotros",
+                hero_badge: "Tecnología WebCam IA v4.2 Lanzada",
+                hero_title_1: "Potencia tus directos con",
+                hero_title_2: "IA de última generación",
+                hero_title_3: "",
+                hero_desc: "StreamCam AI elimina el fondo sin pantalla verde, optimiza tu rostro en tiempo real y ofrece calidad de estudio con un solo clic.",
+                btn_download: "Descargar gratis (v4.2)",
+                stat_users: "Usuarios activos diarios",
+                stat_experience: "Años de experiencia",
+                stat_latency: "Latencia ultrabaja",
+                stat_rating: "Satisfacción del cliente",
+                usage_title_1: "¿Cómo",
+                usage_title_2: "Usarlo?",
+                step1_title: "Descargar software",
+                step1_desc: "Descarga el instalador de forma segura en tu PC en segundos.",
+                step2_title: "Elegir efectos",
+                step2_desc: "Activa el desenfoque de fondo, estudio virtual o efectos de iluminación.",
+                step3_title: "Seleccionar y transmitir",
+                step3_desc: "Selecciona 'StreamCam AI' como cámara predeterminada en OBS o Zoom y ¡transmite en vivo!",
+                about_title_1: "Un gran legado de",
+                about_title_2: "10 Años",
+                about_title_3: "en Tecnología de Streaming",
+                about_p1: "Desde 2014 investigamos y desarrollamos tecnologías de procesamiento de imágenes y arquitecturas de IA.",
+                about_p2: "Más de 10,000 creadores de contenido confían en la infraestructura de StreamCam AI.",
+                about_badge_title: "Años de experiencia e I+D",
+                about_badge_desc: "Soporte ininterrumpido y actualizaciones constantes.",
+                footer_text: "© 2026 StreamCam AI Inc. Todos los derechos reservados."
+            },
+            fr: {
+                nav_home: "Accueil",
+                nav_usage: "Comment ça marche",
+                nav_about: "À propos",
+                hero_badge: "Technologie WebCam IA v4.2 disponible",
+                hero_title_1: "Boostez vos streams avec la",
+                hero_title_2: "Nouvelle Génération d'IA",
+                hero_title_3: "",
+                hero_desc: "StreamCam AI supprime l'arrière-plan sans fond vert, optimise votre visage en temps réel et offre une qualité studio en un clic.",
+                btn_download: "Télécharger gratuitement (v4.2)",
+                stat_users: "Utilisateurs actifs par jour",
+                stat_experience: "Années d'expérience",
+                stat_latency: "Latence ultra-faible",
+                stat_rating: "Satisfaction client",
+                usage_title_1: "Comment",
+                usage_title_2: "L'utiliser?",
+                step1_title: "Télécharger le logiciel",
+                step1_desc: "Téléchargez l'installateur en toute sécurité sur votre PC en quelques secondes.",
+                step2_title: "Choisir les effets",
+                step2_desc: "Activez le flou d'arrière-plan, le studio virtuel ou les effets d'éclairage.",
+                step3_title: "Sélectionner & Streamer",
+                step3_desc: "Sélectionnez 'StreamCam AI' comme caméra par défaut sur OBS ou Zoom et lancez votre live!",
+                about_title_1: "Un héritage de",
+                about_title_2: "10 Ans",
+                about_title_3: "dans la technologie de streaming",
+                about_p1: "Depuis 2014, nous développons des systèmes de traitement d'image et d'architecture IA pour le streaming en direct.",
+                about_p2: "Plus de 10 000 créateurs de contenu font confiance à StreamCam AI.",
+                about_badge_title: "Années d'expérience & R&D",
+                about_badge_desc: "Support continuous et mises à jour régulières.",
+                footer_text: "© 2026 StreamCam AI Inc. Tous droits réservés."
+            },
+            ru: {
+                nav_home: "Главная",
+                nav_usage: "Как это работает",
+                nav_about: "О нас",
+                hero_badge: "Выпущена технология ИИ-вебкамеры v4.2",
+                hero_title_1: "Улучшайте стримы с помощью",
+                hero_title_2: "ИИ нового поколения",
+                hero_title_3: "",
+                hero_desc: "StreamCam AI удаляет фон без зеленого экрана, оптимизирует лицо в реальном времени и обеспечивает студийное качество в один клик.",
+                btn_download: "Скачать бесплатно (v4.2)",
+                stat_users: "Активных пользователей в день",
+                stat_experience: "Лет опыта",
+                stat_latency: "Ультранизкая задержка",
+                stat_rating: "Оценка пользователей",
+                usage_title_1: "Как",
+                usage_title_2: "Использовать?",
+                step1_title: "Скачать программу",
+                step1_desc: "Безопасно скачайте установщик StreamCam AI на ваш ПК за считанные секунды.",
+                step2_title: "Выбрать эффекты",
+                step2_desc: "Включите размытие фона, виртуальную студию или эффекты освещения.",
+                step3_title: "Запустить стрим",
+                step3_desc: "Выберите 'StreamCam AI' в качестве камеры по умолчанию в OBS или Zoom и выходите в эфир!",
+                about_title_1: "Богатая история в",
+                about_title_2: "10 Лет",
+                about_title_3: "в сферах стриминга",
+                about_p1: "С 2014 года мы проводим R&D исследования в области обработки изображений и ИИ-архитектур.",
+                about_p2: "Более 10 000 стримеров по всему миру доверяют StreamCam AI.",
+                about_badge_title: "Лет опыта и R&D",
+                about_badge_desc: "Непрерывная поддержка и обновления.",
+                footer_text: "© 2026 StreamCam AI Inc. Все права защищены."
+            }
+        };
+
+        function toggleLangMenu() {
+            document.getElementById('langDropdown').classList.toggle('active');
+        }
+
+        function setLanguage(lang, label) {
+            document.getElementById('current-lang').innerText = label;
+            toggleLangMenu();
+
+            document.querySelectorAll('[data-key]').forEach(element => {
+                const key = element.getAttribute('data-key');
+                if (translations[lang] && translations[lang][key] !== undefined) {
+                    element.innerText = translations[lang][key];
+                }
+            });
+        }
+
+        window.onclick = function(event) {
+            if (!event.target.matches('.lang-btn') && !event.target.matches('.lang-btn *')) {
+                const dropdown = document.getElementById('langDropdown');
+                if (dropdown && dropdown.classList.contains('active')) {
+                    dropdown.classList.remove('active');
+                }
+            }
+        }
+    </script>
+</body>
+</html>
